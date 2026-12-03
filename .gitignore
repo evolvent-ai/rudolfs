@@ -10,3 +10,10 @@
 /deploy/oss/.secrets/
 /vendor/
 /test-results/
+
+# Private Kubernetes overlays and secret manifests
+/deploy/.k8s-local/
+/deploy/k8s/*secret.local.yaml
+
+# Python test helper bytecode
+__pycache__/

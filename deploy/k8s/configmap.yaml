@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rudolfs-config
+data:
+  AWS_PROFILE: default
+  AWS_REGION: us-east-1
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_S3_ENDPOINT: https://s3.oss-us-east-1.aliyuncs.com
+  AWS_EC2_METADATA_DISABLED: "true"
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  AWS_SHARED_CREDENTIALS_FILE: /run/secrets/oss/credentials
+  RUDOLFS_S3_FORCE_PATH_STYLE: "false"
+  RUDOLFS_S3_BUCKET: REPLACE_WITH_OSS_BUCKET
+  RUDOLFS_S3_PREFIX: rudolfs-prod
