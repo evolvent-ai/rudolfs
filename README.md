@@ -1,5 +1,12 @@
 # Rudo*lfs*
 
+本仓库的 Evolvent 部署包含飞书 SSO、个人 LFS Token 和阿里云 OSS 接入。
+
+- [中文使用指南](docs/USER_GUIDE.zh-CN.md)：登录、仓库接入、日常使用、常见问题与部署维护
+- [鉴权网关与开发说明](auth/README.md)：接口、配置、测试和当前部署方式
+
+下文保留原生 Rudolfs 存储引擎及其旧示例说明；公司当前生产部署以中文指南和 `auth/` 清单为准，通过鉴权网关访问同 Pod 的私有存储后端。
+
 [![Crates.io](https://img.shields.io/crates/v/rudolfs?style=for-the-badge)](https://crates.io/crates/rudolfs)
 [![AUR version](https://img.shields.io/aur/version/rudolfs?style=for-the-badge)](https://aur.archlinux.org/packages/rudolfs/)
 [![Docker Image Version (latest semver)](https://img.shields.io/docker/v/jasonwhite0/rudolfs?label=Docker&sort=semver&style=for-the-badge)](https://hub.docker.com/r/jasonwhite0/rudolfs)
@@ -37,8 +44,10 @@ know by submitting an issue.
 
 ## Non-Features
 
- - There is no client authentication. This is meant to be run in an internal
-   network with clients you trust, not on the internet with malicious actors.
+ - The native Rust storage engine does not authenticate clients. This fork's
+   production deployment adds the SSO/Token gateway in [auth/](auth/README.md)
+   and restricts storage to the same Pod's loopback interface. Do not expose a
+   standalone unauthenticated storage backend.
 
 ## Running It
 

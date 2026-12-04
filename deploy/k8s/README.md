@@ -1,3 +1,8 @@
+> Production now uses `auth/deploy/k8s-auth.yaml`: the auth gateway and Rudolfs
+> storage run in one Pod, with storage bound only to loopback. The standalone
+> Deployment here is intentionally scaled to zero. Do not scale it up or expose
+> it; use the auth deployment instructions for current production operations.
+
 # Initial Kubernetes deployment
 
 Target namespace: `rudolfs-prod`. This first deployment uses one Linux AMD64 Pod, an ephemeral disk cache, and a ClusterIP service. There is no Ingress or public endpoint. ARM64 scheduling was rejected by all eight nodes; AMD64 scheduling succeeded, so this manifest targets AMD64. Recreate upgrades interrupt this single-replica service.
