@@ -4,9 +4,9 @@ metadata:
   name: rudolfs-config
 data:
   AWS_PROFILE: default
-  AWS_REGION: us-east-1
-  AWS_DEFAULT_REGION: us-east-1
-  AWS_S3_ENDPOINT: https://s3.oss-us-east-1.aliyuncs.com
+  AWS_REGION: cn-hangzhou
+  AWS_DEFAULT_REGION: cn-hangzhou
+  AWS_S3_ENDPOINT: https://s3.oss-cn-hangzhou-internal.aliyuncs.com
   AWS_EC2_METADATA_DISABLED: "true"
   AWS_REQUEST_CHECKSUM_CALCULATION: when_required
   AWS_RESPONSE_CHECKSUM_VALIDATION: when_required

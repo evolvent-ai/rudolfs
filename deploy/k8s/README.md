@@ -17,7 +17,7 @@ VPC endpoint connectivity must be verified from the cluster; sharing an ACR inst
 - Prepare `rudolfs-registry` in this namespace, type `kubernetes.io/dockerconfigjson`, with pull access for the VPC registry hostname. If the cluster uses an ACR credential controller, use its administrator-provided configuration instead.
 - Prepare `rudolfs-oss` in this namespace, type `Opaque`, with a `credentials` key containing an AWS shared-credentials file. `oss-secret.example.yaml` contains placeholders only and is not included in the Kustomization. Supply actual credentials through the approved private mechanism.
 - Confirm resource quota and schedulable AMD64 capacity. Requests are 250m CPU, 256Mi memory and 256Mi ephemeral storage; limits are 2 CPU, 2Gi memory and 2Gi ephemeral storage. This is an initial functional-test configuration, not production capacity validation.
-- Confirm HTTPS egress to OSS. The current local test bucket is in US East; cold reads and writes still cross regions if cluster workers are in China.
+- Confirm HTTPS access to the Hangzhou internal S3 endpoint. The current Kubernetes default is `cn-hangzhou` with `https://s3.oss-cn-hangzhou-internal.aliyuncs.com`; use a same-region cluster network that can reach this endpoint. Local machines outside that network need the public S3 endpoint instead.
 
 ## Review and deploy
 
@@ -59,3 +59,11 @@ Deployment reached one Ready replica with the digest-pinned AMD64 image. Both Se
 The 8 MiB upload through the local port-forward took about 392.4 seconds. An independent in-cluster client also observed slow uploads (1 MiB about 38.9 seconds), so the observed delay is not solely caused by the local port-forward. Cluster workers are in Hangzhou and the test OSS endpoint is US East. Validate same-region storage and capacity before wider use; these are functional checks, not a production throughput benchmark.
 
 After recreating the Pod, logs confirmed zero prepopulated cache entries. A 1 MiB object was restored from OSS in about 3.0 seconds and passed SHA-256; the next cached read took about 0.09 seconds. Cold recovery of the 8 MiB object was not measured in this rollout. The auxiliary test Job was removed, and incomplete multipart uploads created by interrupted tests were scoped for cleanup. Completed synthetic test objects were retained.
+
+## Hangzhou storage validation (2026-12-04)
+
+After the administrator updated the ACK `rudolfs-oss` Secret, prefix-scoped listing, writes, multipart upload and full-download SHA-256 checks succeeded over the Hangzhou internal S3 endpoint. The running deployment was switched using the ignored local overlay and recreated to load the new credentials and configuration. The object prefix is `rudolfs-prod/`; previous US East test data was not migrated or deleted.
+
+The same Git LFS validation path passed 1 MiB/8 MiB uploads, a second data version, fresh cloning, pointer-only Git storage and historical version checkout. The 8 MiB upload measured about 0.84 seconds, versus 392.4 seconds in the previous US East run. The initial push of both objects took 1.42 seconds and a fresh clone took 0.73 seconds. These are individual functional measurements rather than a load benchmark.
+
+A second Pod recreation confirmed zero prepopulated cache entries. Cold downloads of 1 MiB and 8 MiB completed in about 0.21 and 0.20 seconds, respectively, with full SHA-256 verification. Repeated cached reads also passed. The temporary verification Job was deleted; completed synthetic objects remain in test prefixes. No credential values were copied into repository files or logs.

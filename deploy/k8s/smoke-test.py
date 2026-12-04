@@ -29,6 +29,9 @@ def main():
              '-c', 'lfs.transfer.maxretries=1', *command],
             cwd=cwd, env=env, capture_output=True, text=True, timeout=900,
         )
+        if env.get('GIT_TRACE') == '1':
+            with (base / 'git-trace.log').open('a') as trace:
+                trace.write(result.stderr)
         if result.returncode:
             raise RuntimeError(result.stderr + result.stdout)
         return result.stdout.strip()
@@ -55,7 +58,9 @@ def main():
     git(writer, 'add', '.')
     git(writer, 'commit', '-m', 'Add synthetic data and model')
     first_commit = git(writer, 'rev-parse', 'HEAD')
+    phase_started = time.monotonic()
     git(writer, 'push', '-u', 'origin', branch)
+    initial_push_seconds = round(time.monotonic() - phase_started, 3)
     print('PASS initial Git push and 1 MiB + 8 MiB LFS upload', flush=True)
     (writer / 'data.bin').write_bytes(os.urandom(1024 * 1024))
     latest = hashes(writer)
@@ -63,7 +68,9 @@ def main():
     git(writer, 'commit', '-m', 'Update synthetic data')
     git(writer, 'push')
     print('PASS second data version uploaded', flush=True)
+    phase_started = time.monotonic()
     git(base, 'clone', str(origin), str(reader))
+    clone_seconds = round(time.monotonic() - phase_started, 3)
     assert hashes(reader) == latest
     print('PASS fresh-clone LFS download and SHA-256', flush=True)
     git(reader, 'lfs', 'install', '--local')
@@ -80,7 +87,8 @@ def main():
     assert not git(reader, 'status', '--porcelain')
     report = {'passed': True, 'lfs_url': args.lfs_url, 'work_dir': str(base),
               'github_remote_used': False, 'first_version': first,
-              'latest_version': latest, 'seconds': round(time.monotonic() - started, 2)}
+              'latest_version': latest, 'initial_push_seconds': initial_push_seconds,
+              'fresh_clone_seconds': clone_seconds, 'seconds': round(time.monotonic() - started, 2)}
     (base / 'results.json').write_text(json.dumps(report, indent=2))
     print('PASS Git pointers and clean worktrees; report:', base / 'results.json', flush=True)
 
