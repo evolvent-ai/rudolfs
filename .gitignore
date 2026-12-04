@@ -17,3 +17,8 @@
 
 # Python test helper bytecode
 __pycache__/
+
+# Local authentication state
+/auth/*.db
+/auth/*.db-*
+/auth/data/

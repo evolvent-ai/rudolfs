@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {chromium} = await import(pathToFileURL(process.env.RUDOLFS_TEST_PLAYWRIGHT).href);
+const config = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const browser = await chromium.launch({headless:true});
+try {
+ const context = await browser.newContext({ignoreHTTPSErrors:true});
+ await context.addCookies([{name:config.cookieName,value:config.cookieValue,url:config.baseURL,secure:true,httpOnly:true,sameSite:'Lax'}]);
+ const page = await context.newPage();
+ const origins=[];
+ page.on('request',request=>{if(request.method()==='POST')origins.push(request.headers().origin ?? 'missing');});
+ await page.goto(config.baseURL+'/tokens');
+ await page.getByLabel('名称',{exact:true}).fill('Browser regression device');
+ await page.getByLabel('有效期',{exact:true}).selectOption('7');
+ const created=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/tokens');
+ await page.getByRole('button',{name:'创建 Token',exact:true}).click();
+ const response=await created;
+ assert.equal(response.status(),201,'create form failed; browser Origin='+origins.at(-1));
+ assert.equal(origins.at(-1),config.baseURL,'create form lost its same-origin identity');
+ await page.locator('#secret').waitFor();
+ const secret=await page.locator('#secret').inputValue();assert.ok(secret.startsWith('rlfs_'),'creation response omitted one-time Token');
+ await page.getByRole('link',{name:'已保存，返回列表'}).click();
+ assert.equal(await page.locator('#secret').count(),0,'Token secret reappeared on list');
+ const row=page.locator('tr').filter({hasText:'Browser regression device'});
+ await row.getByRole('button',{name:'撤销 Token',exact:true}).click();
+ await page.waitForURL(config.baseURL+'/tokens');
+ await page.getByText('已撤销',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'退出登录',exact:true}).click();
+ await page.waitForURL(config.baseURL+'/login');
+ assert.equal((await context.request.get(config.baseURL+'/api/v1/me')).status(),401,'logout did not revoke session');
+ assert.ok(origins.length>=3&&origins.every(o=>o===config.baseURL),'management forms did not retain their Origin');
+ console.log('PASS real Chromium forms: create 201, one-time display, revoke, logout; valid Origin preserved');
+ await context.close();
+} finally {await browser.close();}

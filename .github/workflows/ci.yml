@@ -85,7 +85,7 @@ jobs:
     # Don't publish unless all the checks pass.
     needs: [check, test, clippy, rustfmt]
     # Only publish for tags
-    if: ${{ startsWith(github.event.ref, 'refs/tags/') }}
+    if: ${{ github.repository == 'jasonwhite/rudolfs' && startsWith(github.event.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout sources
@@ -102,6 +102,8 @@ jobs:
 
   docker:
     name: Push Docker Image
+    # Forks must not publish images to the upstream author's repository.
+    if: ${{ github.repository == 'jasonwhite/rudolfs' }}
     needs: [check, test]
     runs-on: ubuntu-latest
     steps:

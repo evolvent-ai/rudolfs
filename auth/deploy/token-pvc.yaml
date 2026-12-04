@@ -1,0 +1,13 @@
+# Administrator-managed claim already exists in production; do not recreate it.
+# Example for another environment using the same administrator-provided class.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rudolfs-data
+  namespace: rudolfs-prod
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: alicloud-disk-essd-pl0
+  resources:
+    requests:
+      storage: 1Gi

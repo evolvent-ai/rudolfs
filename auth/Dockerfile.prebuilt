@@ -1,0 +1,9 @@
+# Build context must contain a CGO_ENABLED=0 Linux binary and a trusted CA bundle.
+# Used when registry network access prevents downloading the build/runtime bases.
+FROM scratch
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY rudolfs-auth /rudolfs-auth
+USER 65532:65532
+ENV RUDOLFS_AUTH_LISTEN=0.0.0.0:8080
+EXPOSE 8080
+ENTRYPOINT ["/rudolfs-auth"]

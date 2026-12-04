@@ -5,7 +5,9 @@ metadata:
   labels:
     app.kubernetes.io/name: rudolfs
 spec:
-  replicas: 1
+  # Production storage now runs on loopback inside rudolfs-auth.
+  # Keep this legacy, unauthenticated standalone backend disabled.
+  replicas: 0
   strategy:
     type: Recreate
   selector:

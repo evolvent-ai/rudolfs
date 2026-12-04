@@ -1,0 +1,24 @@
+name: Auth
+on:
+  push:
+    paths: ['auth/**', '.github/workflows/auth.yml']
+  pull_request:
+    paths: ['auth/**', '.github/workflows/auth.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: auth/go.mod
+          cache-dependency-path: auth/go.sum
+      - run: test -z "$(gofmt -l .)"
+      - run: go test -race ./...
+      - run: go vet ./...
+      - run: go mod verify
